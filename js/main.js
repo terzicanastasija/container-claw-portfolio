@@ -216,29 +216,44 @@
     run(i);
   }
 
+  const HOME = "home";
+  const startPose = () => ({ x: L.sw / 2, y: raisedY(1), rx: -10, ry: 0, rz: 0, k: 1 });
+
+  // close the held container and lower it back to its spot in the pile
+  async function putBack() {
+    if (!held) { setOpen(true); return; }
+    const b = held;
+    b.el.classList.remove("is-open");
+    setClear(false);
+    await wait(.45);
+    b.el.classList.remove("is-held");
+    await tween(.85, b.pose, b.home, p => { renderBox(b, p); renderClaw(p); });
+    setOpen(true);
+    await wait(.24);
+    b.el.style.zIndex = b.z;
+    b.el.classList.add("is-pile");
+    b.el.setAttribute("tabindex", "0");
+    b.el.setAttribute("role", "button");
+    held = null;
+  }
+
   async function run(i) {
     busy = true;
+    if (i === HOME) {
+      markNav(-1);
+      const was = held;
+      await putBack();
+      await tween(.75, claw.pose, startPose(), renderClaw);
+      if (was) status.textContent = "Claw back at the start";
+      busy = false;
+      if (queued !== null) { const q = queued; queued = null; request(q); }
+      return;
+    }
     const target = boxes[i];
     markNav(i);
     if (held !== target) {
       // 1. put back the one we're holding
-      if (held) {
-        const b = held;
-        b.el.classList.remove("is-open");
-        setClear(false);
-        await wait(.45);
-        b.el.classList.remove("is-held");
-        await tween(.85, b.pose, b.home, p => { renderBox(b, p); renderClaw(p); });
-        setOpen(true);
-        await wait(.24);
-        b.el.style.zIndex = b.z;
-        b.el.classList.add("is-pile");
-        b.el.setAttribute("tabindex", "0");
-        b.el.setAttribute("role", "button");
-        held = null;
-      } else {
-        setOpen(true);
-      }
+      await putBack();
       // 2. travel along the rail, fingers open
       const h = target.home;
       const above = { ...h, y: raisedY(1) };
@@ -285,7 +300,7 @@
     });
     if (held) renderClaw(heldPose());
     else if (claw.pose) renderClaw({ ...claw.pose, y: raisedY(1), k: 1 });
-    else renderClaw({ x: L.sw / 2, y: raisedY(1), rx: -10, ry: 0, rz: 0, k: 1 });
+    else renderClaw(startPose());
   }
   layoutAll();
   setOpen(true);
@@ -298,18 +313,17 @@
 
   navBtns.forEach(b => b.addEventListener("click", () => request(+b.dataset.pick)));
 
+  /* click on empty space: claw puts the box back and returns to its starting position */
+  stage.addEventListener("click", e => {
+    if (e.target.closest(".box, .backdrop__name, a, button")) return;
+    request(HOME);
+  });
+
   /* ---------- Backdrop: visitor's first name ---------- */
   const nameEl = document.getElementById("visitorName");
   const backdrop = document.getElementById("backdrop");
   let saved = ""; try { saved = localStorage.getItem("depot.visitorName") || ""; } catch (e) {}
   if (saved) nameEl.textContent = saved;
-  backdrop.addEventListener("mousedown", e => {
-    if (e.target === nameEl) return;
-    e.preventDefault();
-    nameEl.focus();
-    const r = document.createRange(); r.selectNodeContents(nameEl); r.collapse(false);
-    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
-  });
   nameEl.addEventListener("keydown", e => {
     if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); e.stopPropagation(); nameEl.blur(); }
   });

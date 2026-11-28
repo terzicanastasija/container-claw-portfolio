@@ -115,9 +115,9 @@ body::before {
   text-transform: uppercase;
   letter-spacing: -.005em;
   display: flex; flex-direction: column;
-  cursor: text;
   user-select: none;
 }
+.backdrop__name { cursor: text; }
 .backdrop__line { display: block; white-space: nowrap; }
 .backdrop__line--right { text-align: right; }
 .backdrop__name {
