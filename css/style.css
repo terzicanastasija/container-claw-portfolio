@@ -2,13 +2,15 @@
    THE PORTFOLIO DEPOT · shipping container claw portfolio
    ========================================================== */
 
-/* Pillish: accent font. Drop the font file in /fonts and it is picked up. */
+/* Pillish (Script) is the accent font; Pillish Sans is available too. */
 @font-face {
   font-family: "Pillish";
-  src: url("../fonts/Pillish.woff2") format("woff2"),
-       url("../fonts/Pillish.woff") format("woff"),
-       url("../fonts/Pillish.otf") format("opentype"),
-       url("../fonts/Pillish.ttf") format("truetype");
+  src: url("../fonts/PillishScript.woff") format("woff");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pillish Sans";
+  src: url("../fonts/PillishSans.woff") format("woff");
   font-display: swap;
 }
 
@@ -239,7 +241,7 @@ body::before {
   font: 400 clamp(26px, 3.1vw, 44px)/.9 var(--f-display);
   margin: 0 0 12px; letter-spacing: .01em; outline: none;
 }
-.inside__title .accent { font-family: var(--f-accent); color: color-mix(in srgb, var(--c) 70%, #fff); }
+.inside__title .accent { font-family: var(--f-accent); font-size: 1.75em; line-height: 0; margin-left: .06em; text-transform: none; letter-spacing: 0; color: color-mix(in srgb, var(--c) 45%, #fff); }
 .inside__title:focus-visible { box-shadow: 0 0 0 2px var(--focus); }
 .inside p, .inside li { font-size: 13px; line-height: 1.55; margin: 0 0 8px; }
 .inside ul { margin: 0; padding-left: 1.1em; }
