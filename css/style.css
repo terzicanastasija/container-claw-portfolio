@@ -127,6 +127,13 @@ body::before {
   min-width: .2em;
   display: inline-block;
   color: var(--oxblood);
+  /* visitor's name in Pillish Script */
+  font-family: var(--f-accent);
+  text-transform: none;
+  font-size: 1.15em;
+  line-height: .7;
+  padding: 0 .08em 0 .04em;
+  vertical-align: -.02em;
 }
 .backdrop__name:empty::before { content: attr(data-placeholder); color: var(--fig); opacity: .22; }
 .caret {
