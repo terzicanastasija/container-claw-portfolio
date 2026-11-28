@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anastasija · The Portfolio Depot</title>
+  <meta name="description" content="Anastasija's portfolio: a pile of shipping containers and a robot claw.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="nav" role="banner">
+    <div class="nav__brand">The Portfolio Depot</div>
+    <nav class="nav__links" aria-label="Sections">
+      <button type="button" data-pick="1">Work</button>
+      <button type="button" data-pick="2">About</button>
+      <button type="button" data-pick="5">Process</button>
+      <button type="button" data-pick="6">Contact</button>
+    </nav>
+    <a class="nav__talk" href="mailto:anastasijaswork@gmail.com">Let's Talk ↗</a>
+  </header>
+
+  <main class="stage" id="stage">
+    <h1 class="backdrop" id="backdrop">
+      <span class="backdrop__line">Hello <span class="backdrop__name" id="visitorName" contenteditable="plaintext-only" spellcheck="false" autocapitalize="characters" role="textbox" aria-label="Type your first name" data-placeholder="there"></span><span class="caret" aria-hidden="true"></span></span>
+      <span class="backdrop__line backdrop__line--right">Meet Anastasija</span>
+    </h1>
+
+    <div class="rail" aria-hidden="true"><div class="rail__track"></div></div>
+
+    <div class="pile" id="pile"></div>
+
+    <!-- claw: back layer (behind the held container) and front layer (in front of it) -->
+    <div class="claw claw--back" id="clawBack" aria-hidden="true">
+      <div class="grip">
+        <div class="finger finger--back"><i class="arm"></i><i class="prong"></i></div>
+      </div>
+    </div>
+    <div class="claw claw--front" id="clawFront" aria-hidden="true">
+      <div class="carriage"><i></i><i></i></div>
+      <div class="rod"></div>
+      <div class="grip">
+        <div class="finger finger--left"><i class="arm"></i><i class="prong"></i></div>
+        <div class="finger finger--right"><i class="arm"></i><i class="prong"></i></div>
+        <div class="finger finger--front"><i class="arm"></i><i class="prong"></i></div>
+        <div class="head"></div>
+      </div>
+    </div>
+
+    <div class="pill" aria-hidden="true">Pick a container ↓</div>
+    <p class="sr-only" aria-live="polite" id="status"></p>
+  </main>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

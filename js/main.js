@@ -1,0 +1,341 @@
+/* ==========================================================
+   THE PORTFOLIO DEPOT · claw + container logic (vanilla JS)
+   ========================================================== */
+(() => {
+  "use strict";
+
+  /* ---------- Data: the seven containers ---------- */
+  const CONTAINERS = [
+    { id: "portfolio", tex: "1", color: "#a91f1b", label: ["Port", "folio"], tag: "ANASTASIJA",
+      kicker: "01 · Welcome", title: ["Portfolio ", "depot"],
+      body: `<p>Placeholder intro. A short line about who Anastasija is and what this portfolio holds.</p>
+             <p>Pick any container from the pile, or use the menu above, and the claw will fetch it.</p>` },
+    { id: "work", tex: "2", color: "#b84a10", label: ["The", "work"], tag: "02",
+      kicker: "02 · Selected projects", title: ["Selected ", "work"],
+      body: `<ul><li>Project one: placeholder description.</li><li>Project two: placeholder description.</li><li>Project three: placeholder description.</li></ul>` },
+    { id: "about", tex: "3", color: "#123a9c", label: ["About", "me"], tag: "03",
+      kicker: "03 · Hello", title: ["About ", "me"],
+      body: `<p>Placeholder bio. Where Anastasija is based, what drives her work and what she is looking for next.</p>` },
+    { id: "education", tex: "4", color: "#c08a0a", label: ["Edu", "cation"], tag: "04",
+      kicker: "04 · Learning", title: ["Edu", "cation"],
+      body: `<ul><li>School / degree, years: placeholder.</li><li>Course or certificate: placeholder.</li></ul>` },
+    { id: "toolkit", tex: "5", color: "#6c7682", label: ["Tool", "kit"], tag: "05",
+      kicker: "05 · Tools", title: ["Tool", "kit"],
+      body: `<ul class="chips"><li>Tool</li><li>Tool</li><li>Tool</li><li>Tool</li><li>Tool</li><li>Tool</li></ul>` },
+    { id: "whatido", tex: "6", color: "#a91f1b", label: ["What", "I do"], tag: "06",
+      kicker: "06 · Process", title: ["What I ", "do"],
+      body: `<p>Placeholder for services and process: research, concept, design, delivery.</p>` },
+    { id: "hello", tex: "7", color: "#172f80", label: ["Say", "hello"], tag: "07",
+      kicker: "07 · Contact", title: ["Say ", "hello"],
+      body: `<p>Placeholder line inviting people to get in touch.</p>
+             <p><a href="mailto:anastasijaswork@gmail.com">anastasijaswork@gmail.com</a></p>` },
+  ];
+
+  /* pile poses: x, y fractions of stage + rotateX, rotateY, rotateZ */
+  const PILE_DESKTOP = [
+    [.48, .66, -14, -24,   6],
+    [.13, .86, -16,  28,  16],
+    [.36, .90, -12, -20, -10],
+    [.60, .88, -14,  24,  12],
+    [.86, .86, -16, -30, -14],
+    [.25, .68, -14,  30, -12],
+    [.73, .68, -14, -26,  16],
+  ];
+  const PILE_PHONE_XY = [[.50, .64], [.17, .91], [.50, .93], [.84, .90], [.20, .77], [.52, .79], [.82, .76]];
+
+  /* ---------- Constants ---------- */
+  const PERSPECTIVE = 1100;
+  const HELD_TILT = { rx: -7, ry: -11, rz: 0 };
+  const HEAD_GAP = 8, HEAD_H = 34;          // finger arms sit 8px above box top, head is 34px tall
+  const RAIL_TOP = 18, CARRIAGE_BOTTOM = 9 + 34;
+  const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const T = REDUCED ? 0.02 : 1;            // time multiplier
+
+  /* ---------- Easing ---------- */
+  function bezier(p1x, p1y, p2x, p2y) {
+    const cx = 3 * p1x, bx = 3 * (p2x - p1x) - cx, ax = 1 - cx - bx;
+    const cy = 3 * p1y, by = 3 * (p2y - p1y) - cy, ay = 1 - cy - by;
+    const sx = t => ((ax * t + bx) * t + cx) * t;
+    const sy = t => ((ay * t + by) * t + cy) * t;
+    const dx = t => (3 * ax * t + 2 * bx) * t + cx;
+    return x => {
+      let t = x;
+      for (let i = 0; i < 8; i++) {
+        const e = sx(t) - x, d = dx(t);
+        if (Math.abs(e) < 1e-5) break;
+        if (Math.abs(d) < 1e-6) break;
+        t -= e / d;
+      }
+      t = Math.min(1, Math.max(0, t));
+      return sy(t);
+    };
+  }
+  const EASE = bezier(.55, 0, .25, 1);
+  const wait = s => new Promise(r => setTimeout(r, s * 1000 * T));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  function tween(seconds, from, to, apply) {
+    return new Promise(resolve => {
+      const dur = Math.max(1, seconds * 1000 * T), t0 = performance.now();
+      const keys = Object.keys(to);
+      const step = now => {
+        const p = Math.min(1, (now - t0) / dur), e = EASE(p);
+        const cur = {};
+        for (const k of keys) cur[k] = lerp(from[k], to[k], e);
+        apply(cur);
+        if (p < 1) requestAnimationFrame(step); else resolve();
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
+  /* ---------- DOM ---------- */
+  const stage = document.getElementById("stage");
+  const pileEl = document.getElementById("pile");
+  const clawFront = document.getElementById("clawFront");
+  const clawBack = document.getElementById("clawBack");
+  const grips = [clawFront.querySelector(".grip"), clawBack.querySelector(".grip")];
+  const carriage = clawFront.querySelector(".carriage");
+  const rod = clawFront.querySelector(".rod");
+  const status = document.getElementById("status");
+  const navBtns = [...document.querySelectorAll("[data-pick]")];
+
+  const boxes = CONTAINERS.map((c, i) => {
+    const el = document.createElement("div");
+    el.className = "box is-pile";
+    el.style.setProperty("--c", c.color);
+    el.style.setProperty("--tex", `url("${new URL(`assets/textures/${c.tex}.jpg`, document.baseURI).href}")`);
+    el.setAttribute("role", "button");
+    el.setAttribute("tabindex", "0");
+    el.setAttribute("aria-label", `Open ${c.label.join(" ").replace(/\s+/g, " ")} container`);
+    const label = `<p class="label">${c.label[0]}<br>${c.label[1]}</p>`;
+    el.innerHTML = `
+      <div class="face face--back face--skin"></div>
+      <div class="face face--end face--left"></div>
+      <div class="face face--end face--right"></div>
+      <div class="face face--top face--skin"></div>
+      <div class="face face--bottom"></div>
+      <div class="inside">
+        <div class="inside__content" id="content-${c.id}">
+          <p class="inside__kicker">${c.kicker}</p>
+          <h2 class="inside__title" tabindex="-1">${c.title[0]}<span class="accent">${c.title[1]}</span></h2>
+          ${c.body}
+        </div>
+      </div>
+      <div class="face face--front">
+        <div class="door door--l"><div class="door__out face--skin">${label}</div><div class="door__in"></div></div>
+        <div class="door door--r"><div class="door__out face--skin">${label}<span class="tag${c.tag.length > 3 ? " tag--long" : ""}">${c.tag}</span></div><div class="door__in"></div></div>
+      </div>`;
+    pileEl.appendChild(el);
+    const box = { i, el, data: c, pose: null, home: null };
+    el.addEventListener("click", () => request(i));
+    el.addEventListener("keydown", e => {
+      if ((e.key === "Enter" || e.key === " ") && e.target === el) { e.preventDefault(); request(i); }
+    });
+    return box;
+  });
+
+  /* ---------- Layout ---------- */
+  let L = {};            // layout metrics
+  function measure() {
+    const sw = stage.clientWidth, sh = stage.clientHeight;
+    const phone = sw <= 720 - 28;
+    let W, hr, dr, grow;
+    if (phone) { W = Math.min(150, sw * .34); hr = .78; dr = .65; grow = 2.4; }
+    else { W = Math.min(250, Math.max(170, sw * .17)); hr = .68; dr = .55; grow = 1.95; }
+    const H = W * hr, D = W * dr;
+    // keep the held container on screen (top area of the stage)
+    const maxHeldW = sw * (phone ? .92 : .6);
+    const maxHeldH = sh * (phone ? .42 : .5);
+    grow = Math.min(grow, maxHeldW / W, maxHeldH / H);
+    L = { sw, sh, phone, W, H, D, grow };
+    boxes.forEach((b, i) => {
+      const [x, y, rx, ry, rz] = PILE_DESKTOP[i];
+      const xy = phone ? PILE_PHONE_XY[i] : [x, y];
+      b.home = { x: xy[0] * sw, y: xy[1] * sh, rx, ry, rz, k: 1 };
+      // lower containers sit in front of higher ones
+      b.z = 10 + Math.round(xy[1] * 30);
+    });
+  }
+  const heldPose = () => {
+    const h = L.H * L.grow;
+    return { x: L.sw / 2, y: CARRIAGE_BOTTOM + 22 + HEAD_H + HEAD_GAP + h / 2 + 6, ...HELD_TILT, k: L.grow };
+  };
+  const raisedY = k => CARRIAGE_BOTTOM + 34 + HEAD_H + HEAD_GAP + (L.H * k) / 2;
+
+  /* ---------- Rendering ---------- */
+  const tf = p => `perspective(${PERSPECTIVE}px) rotateX(${p.rx}deg) rotateY(${p.ry}deg) rotateZ(${p.rz}deg)`;
+  function dims(el, k) {
+    el.style.setProperty("--w", `${L.W * k}px`);
+    el.style.setProperty("--h", `${L.H * k}px`);
+    el.style.setProperty("--d", `${L.D * k}px`);
+  }
+  function renderBox(b, p) {
+    b.pose = { ...p };
+    const el = b.el;
+    dims(el, p.k);
+    el.style.left = `${p.x}px`;
+    el.style.top = `${p.y}px`;
+    el.style.transform = `translate(-50%, -50%) translateY(var(--lift)) ${tf(p)}`;
+  }
+
+  /* project a point given in the grip frame (relative to its centre) to stage coords */
+  function project(p, pt) {
+    const r = Math.PI / 180;
+    let [x, y, z] = pt;
+    // CSS applies the right-most rotation first: rotateZ, then rotateY, then rotateX
+    let a = p.rz * r; [x, y] = [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+    a = p.ry * r; [x, z] = [x * Math.cos(a) + z * Math.sin(a), -x * Math.sin(a) + z * Math.cos(a)];
+    a = p.rx * r; [y, z] = [y * Math.cos(a) - z * Math.sin(a), y * Math.sin(a) + z * Math.cos(a)];
+    const s = PERSPECTIVE / (PERSPECTIVE - z);
+    return { x: p.x + x * s, y: p.y + y * s };
+  }
+
+  const claw = { pose: null };
+  function renderClaw(p) {
+    claw.pose = { ...p };
+    for (const g of grips) {
+      dims(g.parentElement, p.k);
+      g.style.left = `${p.x}px`;
+      g.style.top = `${p.y}px`;
+      g.style.transform = `translate(-50%, -50%) ${tf(p)}`;
+    }
+    const top = project(p, [0, -(L.H * p.k) / 2 - HEAD_GAP - HEAD_H + 2, 0]);
+    carriage.style.left = `${top.x}px`;
+    rod.style.left = `${top.x}px`;
+    rod.style.top = `${CARRIAGE_BOTTOM - 4}px`;
+    rod.style.height = `${Math.max(6, top.y - CARRIAGE_BOTTOM + 4)}px`;
+  }
+  const setOpen = open => [clawFront, clawBack].forEach(c => c.classList.toggle("is-open", open));
+  const setClear = on => clawFront.classList.toggle("is-clear", on);
+
+  /* ---------- The pick sequence ---------- */
+  let held = null, busy = false, queued = null, firstRun = true;
+
+  function request(i) {
+    if (busy) { queued = i; return; }
+    run(i);
+  }
+
+  async function run(i) {
+    busy = true;
+    const target = boxes[i];
+    markNav(i);
+    if (held !== target) {
+      // 1. put back the one we're holding
+      if (held) {
+        const b = held;
+        b.el.classList.remove("is-open");
+        setClear(false);
+        await wait(.45);
+        b.el.classList.remove("is-held");
+        await tween(.85, b.pose, b.home, p => { renderBox(b, p); renderClaw(p); });
+        setOpen(true);
+        await wait(.24);
+        b.el.style.zIndex = b.z;
+        b.el.classList.add("is-pile");
+        b.el.setAttribute("tabindex", "0");
+        b.el.setAttribute("role", "button");
+        held = null;
+      } else {
+        setOpen(true);
+      }
+      // 2. travel along the rail, fingers open
+      const h = target.home;
+      const above = { ...h, y: raisedY(1) };
+      await tween(firstRun ? .6 : .75, claw.pose, above, renderClaw);
+      firstRun = false;
+      // 3. drop onto the container
+      target.el.style.zIndex = 50;
+      target.el.classList.remove("is-pile");
+      target.el.removeAttribute("tabindex");
+      target.el.removeAttribute("role");
+      await tween(.56, claw.pose, h, renderClaw);
+      // 4. grip
+      setOpen(false);
+      await wait(.24);
+      // 5. lift to top centre, straighten, grow
+      target.el.classList.add("is-held");
+      held = target;
+      await tween(.95, target.pose, heldPose(), p => { renderBox(target, p); renderClaw(p); });
+      // 6. doors swing open, content fades in
+      setClear(true);
+      target.el.classList.add("is-open");
+      status.textContent = `${target.data.title.join("")} opened`;
+      await wait(.75);
+      // 7. focus the heading
+      const hd = target.el.querySelector(".inside__title");
+      if (!firstLoadPick) hd.focus({ preventScroll: true });
+      firstLoadPick = false;
+    }
+    busy = false;
+    if (queued !== null) { const q = queued; queued = null; if (boxes[q] !== held) request(q); }
+  }
+  let firstLoadPick = true;
+
+  function markNav(i) {
+    navBtns.forEach(b => b.setAttribute("aria-current", String(+b.dataset.pick === i)));
+  }
+
+  /* ---------- Init & resize ---------- */
+  function layoutAll() {
+    measure();
+    boxes.forEach(b => {
+      if (b === held) renderBox(b, heldPose());
+      else { renderBox(b, b.home); b.el.style.zIndex = b.z; }
+    });
+    if (held) renderClaw(heldPose());
+    else if (claw.pose) renderClaw({ ...claw.pose, y: raisedY(1), k: 1 });
+    else renderClaw({ x: L.sw / 2, y: raisedY(1), rx: -10, ry: 0, rz: 0, k: 1 });
+  }
+  layoutAll();
+  setOpen(true);
+
+  let rT;
+  addEventListener("resize", () => {
+    clearTimeout(rT);
+    rT = setTimeout(() => { if (!busy) layoutAll(); else rT = setTimeout(layoutAll, 1200); }, 120);
+  });
+
+  navBtns.forEach(b => b.addEventListener("click", () => request(+b.dataset.pick)));
+
+  /* ---------- Backdrop: visitor's first name ---------- */
+  const nameEl = document.getElementById("visitorName");
+  const backdrop = document.getElementById("backdrop");
+  let saved = ""; try { saved = localStorage.getItem("depot.visitorName") || ""; } catch (e) {}
+  if (saved) nameEl.textContent = saved;
+  backdrop.addEventListener("mousedown", e => {
+    if (e.target === nameEl) return;
+    e.preventDefault();
+    nameEl.focus();
+    const r = document.createRange(); r.selectNodeContents(nameEl); r.collapse(false);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  });
+  nameEl.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); e.stopPropagation(); nameEl.blur(); }
+  });
+  nameEl.addEventListener("input", () => {
+    let v = nameEl.textContent.replace(/[\r\n]/g, "").replace(/\s+/g, " ").trimStart().slice(0, 14);
+    if (v !== nameEl.textContent) {
+      nameEl.textContent = v;
+      const r = document.createRange(); r.selectNodeContents(nameEl); r.collapse(false);
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    }
+    try { localStorage.setItem("depot.visitorName", v.trim()); } catch (e) {}
+  });
+  nameEl.addEventListener("paste", e => {
+    e.preventDefault();
+    const t = (e.clipboardData.getData("text") || "").replace(/\s+/g, " ");
+    document.execCommand("insertText", false, t);
+  });
+
+  /* ---------- Keyboard ---------- */
+  addEventListener("keydown", e => {
+    if (e.key === "Escape" && document.activeElement !== nameEl) request(0);
+  });
+
+  /* ---------- First pick ---------- */
+  setTimeout(() => request(0), 500);
+
+  // tiny hook for testing
+  window.__depot = { request, get held() { return held && held.i; }, get busy() { return busy; } };
+})();
