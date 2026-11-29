@@ -108,9 +108,9 @@ body::before {
 /* ---------------- 01 / Backdrop sentence ---------------- */
 .backdrop {
   position: absolute; z-index: 1;
-  left: 0; right: 0; top: 30%;
+  left: 0; right: 0; top: 18%;   /* final top is set in JS so it sits just above the pile */
   margin: 0;
-  font: 400 clamp(64px, 12.5vw, 230px)/.84 var(--f-display);
+  font: 400 clamp(56px, 10.5vw, 200px)/.84 var(--f-display);
   color: var(--fig);
   text-transform: uppercase;
   letter-spacing: -.005em;
@@ -135,7 +135,7 @@ body::before {
   padding: 0 .08em 0 .04em;
   vertical-align: -.02em;
 }
-.backdrop__name:empty::before { content: attr(data-placeholder); color: var(--fig); opacity: .22; }
+.backdrop__name:empty::before { content: attr(data-placeholder); color: var(--fig); opacity: .38; }
 .caret {
   display: inline-block;
   width: .06em; height: .72em;
@@ -423,7 +423,7 @@ body::before {
   .nav__talk { grid-row: 1; grid-column: 2; font-size: 22px; }
   .nav__links { grid-row: 2; grid-column: 1 / -1; gap: 2px; }
   .nav__links button { padding: 9px 11px; font-size: 14px; }
-  .backdrop { top: 34%; font-size: clamp(52px, 17vw, 120px); }
+  .backdrop { font-size: clamp(48px, 16vw, 110px); }
   .label { font-size: calc(var(--h) * .25); }
   .inside p, .inside li { font-size: 11.5px; }
   .inside__title { font-size: 26px; }

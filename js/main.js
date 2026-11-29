@@ -285,15 +285,32 @@
     busy = false;
     if (queued !== null) { const q = queued; queued = null; if (boxes[q] !== held) request(q); }
   }
-  let firstLoadPick = true;
+  let firstLoadPick = false;
 
   function markNav(i) {
     navBtns.forEach(b => b.setAttribute("aria-current", String(+b.dataset.pick === i)));
   }
 
   /* ---------- Init & resize ---------- */
+  /* the HELLO … MEET ANASTASIJA sentence sits above the pile, below the resting claw */
+  function placeBackdrop() {
+    const bd = document.getElementById("backdrop");
+    bd.style.fontSize = "";
+    const pileTop = Math.min(...boxes.map(b => b.home.y - (L.H / 2) * 1.2)) - (L.phone ? 10 : 16);
+    const minTop = CARRIAGE_BOTTOM + 34 + HEAD_H + HEAD_GAP + 24;   // just under the resting claw head
+    let h = bd.offsetHeight;
+    const room = pileTop - minTop;
+    if (h > room && room > 0) {
+      const fs = parseFloat(getComputedStyle(bd).fontSize);
+      bd.style.fontSize = `${Math.max(40, fs * room / h)}px`;
+      h = bd.offsetHeight;
+    }
+    bd.style.top = `${Math.max(minTop - 30, pileTop - h)}px`;
+  }
+
   function layoutAll() {
     measure();
+    placeBackdrop();
     boxes.forEach(b => {
       if (b === held) renderBox(b, heldPose());
       else { renderBox(b, b.home); b.el.style.zIndex = b.z; }
@@ -347,8 +364,8 @@
     if (e.key === "Escape" && document.activeElement !== nameEl) request(0);
   });
 
-  /* ---------- First pick ---------- */
-  setTimeout(() => request(0), 500);
+  /* No automatic pick on load: the claw waits empty at the start until a container is chosen. */
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeBackdrop);
 
   // tiny hook for testing
   window.__depot = { request, get held() { return held && held.i; }, get busy() { return busy; } };
