@@ -3,11 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Anastasija's Portfolio</title>
-  <meta name="description" content="Anastasija's portfolio: a pile of shipping containers and a robot claw.">
+  <title>Anastasija · Video Editor &amp; Social Media Manager</title>
+  <meta name="description" content="Short-form video editor and social media manager. Reels, TikToks, content plans and Meta ad creatives for brands.">
+  <meta name="theme-color" content="#e7e3da">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Anastasija · Video Editor &amp; Social Media Manager">
+  <meta property="og:description" content="Reels, TikToks, content plans and Meta ad creatives. Pick a container to see the work.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@300;400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@300;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -19,14 +23,16 @@
       <button type="button" data-pick="3">Process</button>
       <button type="button" data-pick="6">Contact</button>
     </nav>
-    <a class="nav__talk" href="mailto:anastasijaswork@gmail.com">Let's Talk ↗</a>
+    <a class="nav__talk" href="mailto:anastasijaswork@gmail.com">Let's Talk →</a>
   </header>
 
   <main class="stage" id="stage">
-    <h1 class="backdrop" id="backdrop">
-      <span class="backdrop__line">Hello <span class="backdrop__name" id="visitorName" contenteditable="plaintext-only" spellcheck="false" autocapitalize="words" role="textbox" aria-label="Type your first name" data-placeholder="there"></span><span class="caret" aria-hidden="true"></span></span>
-      <span class="backdrop__line backdrop__line--right">Meet Anastasija</span>
-    </h1>
+    <h1 class="sr-only">Anastasija, video editor and social media manager</h1>
+    <div class="backdrop" id="backdrop">
+      <span class="backdrop__line"><span aria-hidden="true">Hello </span><span class="backdrop__name" id="visitorName" contenteditable="plaintext-only" spellcheck="false" autocapitalize="words" role="textbox" aria-label="Type your first name to personalise the greeting" data-placeholder="there"></span><span class="caret" aria-hidden="true"></span></span>
+      <span class="backdrop__line backdrop__line--right" aria-hidden="true">Meet Anastasija</span>
+      <span class="backdrop__role">Video editor &amp; social media manager</span>
+    </div>
 
     <div class="rail" aria-hidden="true"><div class="rail__track"></div></div>
 
@@ -49,7 +55,7 @@
       </div>
     </div>
 
-    <div class="pill" aria-hidden="true">Pick a container ↓</div>
+    <div class="pill" aria-hidden="true">Pick a container to see the work ↓</div>
     <p class="sr-only" aria-live="polite" id="status"></p>
   </main>
 
