@@ -27,8 +27,14 @@
       kicker: "05 / Toolkit", title: ["What’s in the ", "box?"],
       body: `<ul class="chips">${["Premiere Pro", "DaVinci Resolve", "Meta Business Suite", "Ads Manager", "Canva", "Claude", "Perplexity", "React", "CSS", "Motion"].map(t => `<li>${t}</li>`).join("")}</ul>` },
     { id: "whatido", tex: "6", color: "#a91f1b", label: ["What", "I do"], tag: "06",
-      kicker: "06 / What I do", title: ["What I ", "do?"],
-      body: `<ul class="chips chips--big">${["Social Media", "Video Editing", "Content Strategy", "Creative Coding"].map(t => `<li>${t}</li>`).join("")}</ul>` },
+      kicker: "06 / What I do", title: ["What I can do ", "for you?"],
+      body: `<ul class="offers">
+               <li><b>Scroll-stopping video</b><span>Reels and TikToks edited to hook in the first two seconds.</span></li>
+               <li><b>Social media that sells</b><span>Content plans built around your launches, offers and audience.</span></li>
+               <li><b>Ads that convert</b><span>Meta ad creatives, set up and tested in Ads Manager.</span></li>
+               <li><b>Websites with a wow</b><span>Playful, vibe-coded landing pages, like this one.</span></li>
+             </ul>
+             <button type="button" class="mail-pill cta" data-pick="6">Let’s make your brand impossible to scroll past →</button>` },
     { id: "hello", tex: "7", color: "#172f80", label: ["Say", "hello"], tag: "07",
       kicker: "07 / Say hello", title: ["Got an ", "idea?"],
       body: `<p>Have a project in mind, a half-formed idea, or just want to say hi?</p>
@@ -131,7 +137,11 @@
       </div>`;
     pileEl.appendChild(el);
     const box = { i, el, data: c, pose: null, home: null };
-    el.addEventListener("click", () => request(i));
+    el.addEventListener("click", e => {
+      const cta = e.target.closest("[data-pick]");
+      if (cta) { e.stopPropagation(); request(+cta.dataset.pick); return; }
+      request(i);
+    });
     el.addEventListener("keydown", e => {
       if ((e.key === "Enter" || e.key === " ") && e.target === el) { e.preventDefault(); request(i); }
     });
