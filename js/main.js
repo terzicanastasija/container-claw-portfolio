@@ -1,5 +1,5 @@
 /* ==========================================================
-   THE PORTFOLIO DEPOT · claw + container logic (vanilla JS)
+   ANASTASIJA'S PORTFOLIO · claw + container logic (vanilla JS)
    ========================================================== */
 (() => {
   "use strict";
