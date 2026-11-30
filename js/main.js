@@ -31,10 +31,10 @@
                .map(([h, items]) => `<p class="group">${h.replace("&", "&amp;")}</p><ul class="chips">${items.map(t => `<li>${t}</li>`).join("")}</ul>`).join("")}` },
     { id: "whatido", tex: "6", color: "#a91f1b", label: ["What", "I do"], tag: "06",
       kicker: "06 / What I do", title: ["What I can do ", "for you"],
-      body: `<ul class="offers">
+      body: `<ul class="steps offers">
                <li><b>Short-form video edits</b><span>Reels and TikToks cut for the first two seconds and the last frame.</span></li>
                <li><b>Social media management</b><span>Monthly content plans, posting and community, built around your launches.</span></li>
-               <li><b>Meta ad creatives</b><span>Video ads built, launched and A/B-tested in Ads Manager.</span></li>
+               <li><b>Creative coding &amp; websites</b><span>Playful, interactive websites and landing pages, like this one.</span></li>
              </ul>
              <p class="actions"><a class="mail-pill" href="mailto:anastasijaswork@gmail.com?subject=Project%20enquiry">Email me about your project \u2192</a></p>` },
     { id: "hello", tex: "7", color: "#172f80", label: ["Say", "hello"], tag: "07",
