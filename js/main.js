@@ -7,30 +7,30 @@
   /* ---------- Data: the seven containers ---------- */
   const CONTAINERS = [
     { id: "portfolio", tex: "1", color: "#a91f1b", label: ["Port", "folio"], tag: "ANASTASIJA",
-      kicker: "01 / Hello", title: ["Hi, I’m ", "Anastasija", "."],
+      kicker: "01 / Hello", title: ["Hi, I’m ", "Anastasija"],
       body: `<p>A social media manager and video editor exploring vibe coding to bring new digital experiences to life.</p>
              <p>Dig through the pile: every container holds a piece of my work.</p>` },
     { id: "work", tex: "2", color: "#b84a10", label: ["The", "work"], tag: "02",
-      kicker: "02 / Selected work", title: ["The ", "work", "."],
+      kicker: "02 / Selected work", title: ["The ", "work"],
       body: `<p class="soon">Selected projects are coming soon.</p>` },
     { id: "about", tex: "3", color: "#123a9c", label: ["About", "me"], tag: "03",
-      kicker: "03 / About me", title: ["A little ", "about me", "."],
+      kicker: "03 / About me", title: ["A little ", "about me."],
       body: `<p>I manage social media and edit videos, and I’m currently learning to design with AI as my creative partner, combining Claude, code, Perplexity and a lot of heart.</p>` },
     { id: "process", tex: "4", color: "#c08a0a", label: ["Pro", "cess"], tag: "04",
-      kicker: "04 / Process", title: ["How I ", "work", "."],
+      kicker: "04 / Process", title: ["How I ", "create?"],
       body: `<ol class="steps">
                <li><b>01 Talk</b><span>We start with your story, goals and audience.</span></li>
                <li><b>02 Concept &amp; Edit</b><span>We shape the visuals, flow and vibe together.</span></li>
                <li><b>03 Ship &amp; Grow</b><span>Publish, test and keep refining.</span></li>
              </ol>` },
     { id: "toolkit", tex: "5", color: "#6c7682", label: ["Tool", "kit"], tag: "05",
-      kicker: "05 / Toolkit", title: ["What’s in the ", "box", "."],
+      kicker: "05 / Toolkit", title: ["What’s in the ", "box?"],
       body: `<ul class="chips">${["Premiere Pro", "DaVinci Resolve", "Meta Business Suite", "Ads Manager", "Canva", "Claude", "Perplexity", "React", "CSS", "Motion"].map(t => `<li>${t}</li>`).join("")}</ul>` },
     { id: "whatido", tex: "6", color: "#a91f1b", label: ["What", "I do"], tag: "06",
-      kicker: "06 / What I do", title: ["What I ", "do", "."],
+      kicker: "06 / What I do", title: ["What I ", "do?"],
       body: `<ul class="chips chips--big">${["Social Media", "Video Editing", "Content Strategy", "Creative Coding"].map(t => `<li>${t}</li>`).join("")}</ul>` },
     { id: "hello", tex: "7", color: "#172f80", label: ["Say", "hello"], tag: "07",
-      kicker: "07 / Say hello", title: ["Got an ", "idea", "?"],
+      kicker: "07 / Say hello", title: ["Got an ", "idea?"],
       body: `<p>Have a project in mind, a half-formed idea, or just want to say hi?</p>
              <p><a class="mail-pill" href="mailto:anastasijaswork@gmail.com">anastasijaswork@gmail.com ↗</a></p>` },
   ];
@@ -119,7 +119,7 @@
       <div class="face face--top face--skin"></div>
       <div class="face face--bottom"></div>
       <div class="inside">
-        <div class="inside__content" id="content-${c.id}">
+        <div class="inside__content" id="content-${c.id}" inert>
           <p class="inside__kicker">${c.kicker}</p>
           <h2 class="inside__title" tabindex="-1">${c.title[0]}<span class="accent">${c.title[1]}</span>${c.title[2] || ""}</h2>
           ${c.body}
@@ -142,19 +142,19 @@
   let L = {};            // layout metrics
   function measure() {
     const sw = stage.clientWidth, sh = stage.clientHeight;
-    const phone = sw <= 720 - 28;
+    const phone = window.innerWidth <= 720;
     let W, hr, dr, grow;
-    if (phone) { W = Math.min(150, sw * .34); hr = .78; dr = .65; grow = 2.4; }
+    if (phone) { W = Math.min(150, sw * .34); hr = .78; dr = .65; grow = 2.7; }
     else { W = Math.min(250, Math.max(170, sw * .17)); hr = .68; dr = .55; grow = 1.95; }
     const H = W * hr, D = W * dr;
     // keep the held container on screen (top area of the stage)
-    const maxHeldW = sw * (phone ? .92 : .6);
-    const maxHeldH = sh * (phone ? .48 : .5);
+    const maxHeldW = sw * (phone ? .98 : .6);
+    const maxHeldH = sh * (phone ? .56 : .5);
     grow = Math.min(grow, maxHeldW / W, maxHeldH / H);
     L = { sw, sh, phone, W, H, D, grow };
     boxes.forEach((b, i) => {
       const [x, y, rx, ry, rz] = PILE_DESKTOP[i];
-      const xy = phone ? PILE_PHONE_XY[i] : [x, y];
+      const xy = phone ? [.5 + (PILE_PHONE_XY[i][0] - .5) * .86, PILE_PHONE_XY[i][1]] : [x, y];   // tighter heap on phones
       b.home = { x: xy[0] * sw, y: xy[1] * sh, rx, ry, rz, k: 1 };
       // lower containers sit in front of higher ones
       b.z = 10 + Math.round(xy[1] * 30);
@@ -227,6 +227,7 @@
   async function putBack() {
     if (!held) { setOpen(true); return; }
     const b = held;
+    b.el.querySelector(".inside__content").inert = true;
     b.el.classList.remove("is-open");
     setClear(false);
     await wait(.45);
@@ -279,6 +280,7 @@
       // 6. doors swing open, content fades in
       setClear(true);
       target.el.classList.add("is-open");
+      target.el.querySelector(".inside__content").inert = false;
       status.textContent = `${target.data.title.join("")} opened`;
       await wait(.75);
       // 7. focus the heading
