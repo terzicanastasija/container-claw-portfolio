@@ -252,11 +252,27 @@ body::before {
   margin: 0 0 12px; letter-spacing: .01em; outline: none;
 }
 .inside__title .accent { font-family: var(--f-accent); font-size: 1.75em; line-height: 0; margin-left: .06em; text-transform: none; letter-spacing: 0; color: color-mix(in srgb, var(--c) 45%, #fff); }
-.inside__title:focus-visible { box-shadow: 0 0 0 2px var(--focus); }
+.inside__title:focus, .inside__title:focus-visible { outline: none; box-shadow: none; }
 .inside p, .inside li { font-size: 13px; line-height: 1.55; margin: 0 0 8px; }
 .inside ul { margin: 0; padding-left: 1.1em; }
 .inside a { color: var(--focus); }
 .inside .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; list-style: none; }
+.inside .soon { opacity: .7; font-style: italic; }
+.inside .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.inside .steps li { display: grid; gap: 2px; margin: 0; }
+.inside .steps b { font: 400 18px/1 var(--f-display); letter-spacing: .04em; color: color-mix(in srgb, var(--c) 45%, #fff); }
+.inside .steps span { font-size: 12.5px; opacity: .85; }
+.inside .chips--big li { font-size: 13px; padding: 6px 14px; }
+.inside .mail-pill {
+  display: inline-block; margin-top: 6px;
+  padding: 10px 18px; border-radius: 999px;
+  background: var(--focus); color: var(--fig);
+  font: 700 13px/1 var(--f-body); text-decoration: none;
+  box-shadow: 0 4px 14px rgba(0,0,0,.35);
+  transition: transform .2s var(--ease);
+}
+.inside .mail-pill:hover { transform: translateY(-2px); }
+.inside .mail-pill:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .inside .chips li { border: 1px solid rgba(255,255,255,.3); border-radius: 999px; padding: 3px 10px; font-size: 11px; margin: 0; }
 
 /* doors */
@@ -426,7 +442,15 @@ body::before {
   .backdrop { font-size: clamp(48px, 16vw, 110px); }
   .label { font-size: calc(var(--h) * .25); }
   .inside p, .inside li { font-size: 11.5px; }
-  .inside__title { font-size: 26px; }
+  .inside__title { font-size: 26px; margin-bottom: 8px; }
+  .inside__content { padding: 6% 13%; }
+  .inside__kicker { margin-bottom: 6px; }
+  .inside .steps { gap: 5px; }
+  .inside .steps b { font-size: 15px; }
+  .inside .steps span { font-size: 11px; line-height: 1.35; }
+  .inside .chips { gap: 4px; }
+  .inside .chips li { font-size: 10px; padding: 2px 8px; }
+  .inside .chips--big li { font-size: 11.5px; padding: 4px 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

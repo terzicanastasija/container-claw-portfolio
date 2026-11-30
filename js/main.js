@@ -7,28 +7,32 @@
   /* ---------- Data: the seven containers ---------- */
   const CONTAINERS = [
     { id: "portfolio", tex: "1", color: "#a91f1b", label: ["Port", "folio"], tag: "ANASTASIJA",
-      kicker: "01 · Welcome", title: ["Portfolio ", "depot"],
-      body: `<p>Placeholder intro. A short line about who Anastasija is and what this portfolio holds.</p>
-             <p>Pick any container from the pile, or use the menu above, and the claw will fetch it.</p>` },
+      kicker: "01 / Hello", title: ["Hi, I’m ", "Anastasija", "."],
+      body: `<p>A social media manager and video editor exploring vibe coding to bring new digital experiences to life.</p>
+             <p>Dig through the pile: every container holds a piece of my work.</p>` },
     { id: "work", tex: "2", color: "#b84a10", label: ["The", "work"], tag: "02",
-      kicker: "02 · Selected projects", title: ["Selected ", "work"],
-      body: `<ul><li>Project one: placeholder description.</li><li>Project two: placeholder description.</li><li>Project three: placeholder description.</li></ul>` },
+      kicker: "02 / Selected work", title: ["The ", "work", "."],
+      body: `<p class="soon">Selected projects are coming soon.</p>` },
     { id: "about", tex: "3", color: "#123a9c", label: ["About", "me"], tag: "03",
-      kicker: "03 · Hello", title: ["About ", "me"],
-      body: `<p>Placeholder bio. Where Anastasija is based, what drives her work and what she is looking for next.</p>` },
-    { id: "education", tex: "4", color: "#c08a0a", label: ["Edu", "cation"], tag: "04",
-      kicker: "04 · Learning", title: ["Edu", "cation"],
-      body: `<ul><li>School / degree, years: placeholder.</li><li>Course or certificate: placeholder.</li></ul>` },
+      kicker: "03 / About me", title: ["A little ", "about me", "."],
+      body: `<p>I manage social media and edit videos, and I’m currently learning to design with AI as my creative partner, combining Claude, code, Perplexity and a lot of heart.</p>` },
+    { id: "process", tex: "4", color: "#c08a0a", label: ["Pro", "cess"], tag: "04",
+      kicker: "04 / Process", title: ["How I ", "work", "."],
+      body: `<ol class="steps">
+               <li><b>01 Talk</b><span>We start with your story, goals and audience.</span></li>
+               <li><b>02 Concept &amp; Edit</b><span>We shape the visuals, flow and vibe together.</span></li>
+               <li><b>03 Ship &amp; Grow</b><span>Publish, test and keep refining.</span></li>
+             </ol>` },
     { id: "toolkit", tex: "5", color: "#6c7682", label: ["Tool", "kit"], tag: "05",
-      kicker: "05 · Tools", title: ["Tool", "kit"],
-      body: `<ul class="chips"><li>Tool</li><li>Tool</li><li>Tool</li><li>Tool</li><li>Tool</li><li>Tool</li></ul>` },
+      kicker: "05 / Toolkit", title: ["What’s in the ", "box", "."],
+      body: `<ul class="chips">${["Premiere Pro", "DaVinci Resolve", "Meta Business Suite", "Ads Manager", "Canva", "Claude", "Perplexity", "React", "CSS", "Motion"].map(t => `<li>${t}</li>`).join("")}</ul>` },
     { id: "whatido", tex: "6", color: "#a91f1b", label: ["What", "I do"], tag: "06",
-      kicker: "06 · Process", title: ["What I ", "do"],
-      body: `<p>Placeholder for services and process: research, concept, design, delivery.</p>` },
+      kicker: "06 / What I do", title: ["What I ", "do", "."],
+      body: `<ul class="chips chips--big">${["Social Media", "Video Editing", "Content Strategy", "Creative Coding"].map(t => `<li>${t}</li>`).join("")}</ul>` },
     { id: "hello", tex: "7", color: "#172f80", label: ["Say", "hello"], tag: "07",
-      kicker: "07 · Contact", title: ["Say ", "hello"],
-      body: `<p>Placeholder line inviting people to get in touch.</p>
-             <p><a href="mailto:anastasijaswork@gmail.com">anastasijaswork@gmail.com</a></p>` },
+      kicker: "07 / Say hello", title: ["Got an ", "idea", "?"],
+      body: `<p>Have a project in mind, a half-formed idea, or just want to say hi?</p>
+             <p><a class="mail-pill" href="mailto:anastasijaswork@gmail.com">anastasijaswork@gmail.com ↗</a></p>` },
   ];
 
   /* pile poses: x, y fractions of stage + rotateX, rotateY, rotateZ */
@@ -117,7 +121,7 @@
       <div class="inside">
         <div class="inside__content" id="content-${c.id}">
           <p class="inside__kicker">${c.kicker}</p>
-          <h2 class="inside__title" tabindex="-1">${c.title[0]}<span class="accent">${c.title[1]}</span></h2>
+          <h2 class="inside__title" tabindex="-1">${c.title[0]}<span class="accent">${c.title[1]}</span>${c.title[2] || ""}</h2>
           ${c.body}
         </div>
       </div>
@@ -145,7 +149,7 @@
     const H = W * hr, D = W * dr;
     // keep the held container on screen (top area of the stage)
     const maxHeldW = sw * (phone ? .92 : .6);
-    const maxHeldH = sh * (phone ? .42 : .5);
+    const maxHeldH = sh * (phone ? .48 : .5);
     grow = Math.min(grow, maxHeldW / W, maxHeldH / H);
     L = { sw, sh, phone, W, H, D, grow };
     boxes.forEach((b, i) => {
